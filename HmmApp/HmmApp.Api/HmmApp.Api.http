@@ -1,0 +1,6 @@
+@HmmApp.Api_HostAddress = http://localhost:5198
+
+GET {{HmmApp.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
