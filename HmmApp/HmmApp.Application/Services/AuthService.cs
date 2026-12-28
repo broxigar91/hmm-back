@@ -3,7 +3,6 @@ using HmmApp.Application.Common.Interfaces;
 using HmmApp.Application.DTOs.Auth;
 using HmmApp.Application.DTOs.Profile;
 using HmmApp.Application.Services.Interfaces;
-using HmmApp.Domain.Data;
 using HmmApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,12 +10,12 @@ namespace HmmApp.Application.Services;
 
 public sealed class AuthService : IAuthService
 {
-    private readonly HmmDbContext _dbContext;
+    private readonly IHmmDbContext _dbContext;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtTokenService _jwtTokenService;
 
     public AuthService(
-        HmmDbContext dbContext,
+        IHmmDbContext dbContext,
         IPasswordHasher passwordHasher,
         IJwtTokenService jwtTokenService)
     {

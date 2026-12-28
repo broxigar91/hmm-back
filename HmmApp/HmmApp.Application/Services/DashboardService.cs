@@ -2,7 +2,7 @@ using HmmApp.Application.Common;
 using HmmApp.Application.DTOs.Dashboard;
 using HmmApp.Application.DTOs.Homes;
 using HmmApp.Application.Services.Interfaces;
-using HmmApp.Domain.Data;
+using HmmApp.Application.Common.Interfaces;
 using HmmApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,9 +10,9 @@ namespace HmmApp.Application.Services;
 
 public sealed class DashboardService : IDashboardService
 {
-    private readonly HmmDbContext _dbContext;
+    private readonly IHmmDbContext _dbContext;
 
-    public DashboardService(HmmDbContext dbContext)
+    public DashboardService(IHmmDbContext dbContext)
     {
         _dbContext = dbContext;
     }

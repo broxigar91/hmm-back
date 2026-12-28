@@ -2,7 +2,7 @@ using HmmApp.Application.Common;
 using HmmApp.Application.DTOs.Dashboard;
 using HmmApp.Application.DTOs.Economy;
 using HmmApp.Application.Services.Interfaces;
-using HmmApp.Domain.Data;
+using HmmApp.Application.Common.Interfaces;
 using HmmApp.Domain.Entities;
 using HmmApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -13,9 +13,9 @@ public sealed class EconomyService : IEconomyService
 {
     private const decimal MaxEntryValue = 9999999999.99m;
 
-    private readonly HmmDbContext _dbContext;
+    private readonly IHmmDbContext _dbContext;
 
-    public EconomyService(HmmDbContext dbContext)
+    public EconomyService(IHmmDbContext dbContext)
     {
         _dbContext = dbContext;
     }

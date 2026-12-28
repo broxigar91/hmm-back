@@ -1,7 +1,7 @@
 using HmmApp.Application.Common;
 using HmmApp.Application.DTOs.Kitchen;
 using HmmApp.Application.Services.Interfaces;
-using HmmApp.Domain.Data;
+using HmmApp.Application.Common.Interfaces;
 using HmmApp.Domain.Entities;
 using HmmApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -10,9 +10,9 @@ namespace HmmApp.Application.Services;
 
 public sealed class KitchenService : IKitchenService
 {
-    private readonly HmmDbContext _dbContext;
+    private readonly IHmmDbContext _dbContext;
 
-    public KitchenService(HmmDbContext dbContext)
+    public KitchenService(IHmmDbContext dbContext)
     {
         _dbContext = dbContext;
     }

@@ -1,4 +1,5 @@
-﻿using HmmApp.Domain.Entities;
+﻿using HmmApp.Application.Common.Interfaces;
+using HmmApp.Domain.Entities;
 using HmmApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -6,7 +7,7 @@ using System.Collections.Generic;
 
 namespace HmmApp.Domain.Data;
 
-public partial class HmmDbContext : DbContext
+public partial class HmmDbContext : DbContext, IHmmDbContext
 {
     public HmmDbContext(DbContextOptions<HmmDbContext> options)
         : base(options)

@@ -1,7 +1,7 @@
 using HmmApp.Application.Common;
 using HmmApp.Application.DTOs.Homes;
 using HmmApp.Application.Services.Interfaces;
-using HmmApp.Domain.Data;
+using HmmApp.Application.Common.Interfaces;
 using HmmApp.Domain.Entities;
 using HmmApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -10,9 +10,9 @@ namespace HmmApp.Application.Services;
 
 public sealed class HomeService : IHomeService
 {
-    private readonly HmmDbContext _dbContext;
+    private readonly IHmmDbContext _dbContext;
 
-    public HomeService(HmmDbContext dbContext)
+    public HomeService(IHmmDbContext dbContext)
     {
         _dbContext = dbContext;
     }
@@ -22,12 +22,12 @@ public sealed class HomeService : IHomeService
         return await _dbContext.HomeUsers
             .AsNoTracking()
             .Where(hu => hu.UserId == userId)
+            .OrderBy(hu => hu.Home.Name)
             .Select(hu => new HomeDto(
                 hu.Home.Id,
                 hu.Home.Name,
                 hu.Home.HomeUsers.Count,
                 hu.Home.Economy != null ? hu.Home.Economy.Id : null))
-            .OrderBy(h => h.Name)
             .ToListAsync(cancellationToken);
     }
 

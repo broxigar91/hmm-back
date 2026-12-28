@@ -2,19 +2,18 @@ using HmmApp.Application.Common;
 using HmmApp.Application.Common.Interfaces;
 using HmmApp.Application.DTOs.Profile;
 using HmmApp.Application.Services.Interfaces;
-using HmmApp.Domain.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace HmmApp.Application.Services;
 
 public sealed class ProfileService : IProfileService
 {
-    private readonly HmmDbContext _dbContext;
+    private readonly IHmmDbContext _dbContext;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IAvatarStorageService _avatarStorageService;
 
     public ProfileService(
-        HmmDbContext dbContext,
+        IHmmDbContext dbContext,
         IPasswordHasher passwordHasher,
         IAvatarStorageService avatarStorageService)
     {
