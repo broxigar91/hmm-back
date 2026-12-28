@@ -46,12 +46,20 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("HmmApp.Domain.Entities.EconomicEntry", b =>
                 {
                     b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date")
                         .HasColumnName("date");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("description");
 
                     b.Property<EconomicEntryType>("EEType")
                         .HasColumnType("public.economic_entry_type")
@@ -74,14 +82,20 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex(new[] { "EconomyId", "Date" }, "idx_economic_entries_economy_date");
 
-                    b.ToTable("economic_entries", (string)null);
+                    b.ToTable("economic_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("chk_economic_entries_value_positive", "value > 0");
+                        });
                 });
 
             modelBuilder.Entity("HmmApp.Domain.Entities.Economy", b =>
                 {
                     b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<long?>("HomeId")
                         .HasColumnType("bigint")
@@ -126,8 +140,19 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("HmmApp.Domain.Entities.Home", b =>
                 {
                     b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasDefaultValue("Mi hogar")
+                        .HasColumnName("name");
 
                     b.HasKey("Id")
                         .HasName("homes_pkey");
@@ -138,14 +163,25 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("HmmApp.Domain.Entities.HomeTask", b =>
                 {
                     b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<long?>("CreatedByUserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by_user_id");
 
                     b.Property<string>("Description")
                         .HasColumnType("character varying")
@@ -154,6 +190,12 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
                     b.Property<long>("HomeId")
                         .HasColumnType("bigint")
                         .HasColumnName("home_id");
+
+                    b.Property<bool>("IsCompleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_completed");
 
                     b.Property<PriorityLevel?>("PriorityLevel")
                         .HasColumnType("public.priority_level")
@@ -170,11 +212,16 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("tasks_pkey");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_home_tasks_user_id");
 
                     b.HasIndex("HomeId", "UserId")
                         .HasDatabaseName("ix_home_tasks_home_id_user_id");
+
+                    b.HasIndex("UserId", "IsCompleted")
+                        .HasDatabaseName("ix_home_tasks_user_completed");
 
                     b.ToTable("home_tasks", (string)null);
                 });
@@ -201,8 +248,11 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("HmmApp.Domain.Entities.Product", b =>
                 {
                     b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Description")
                         .HasColumnType("character varying")
@@ -225,8 +275,11 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("HmmApp.Domain.Entities.Recipe", b =>
                 {
                     b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Elaoration")
                         .HasColumnType("character varying")
@@ -272,16 +325,37 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("HmmApp.Domain.Entities.ShopList", b =>
                 {
                     b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<long>("HomeId")
                         .HasColumnType("bigint")
                         .HasColumnName("home_id");
 
+                    b.Property<bool>("IsPurchased")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_purchased");
+
                     b.Property<long>("ProductId")
                         .HasColumnType("bigint")
                         .HasColumnName("product_id");
+
+                    b.Property<int>("Quantity")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("quantity");
 
                     b.HasKey("Id")
                         .HasName("shop_list_pkey");
@@ -292,14 +366,28 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProductId")
                         .HasDatabaseName("ix_shop_list_product_id");
 
-                    b.ToTable("shop_list", (string)null);
+                    b.HasIndex("HomeId", "IsPurchased")
+                        .HasDatabaseName("ix_shop_list_home_purchased");
+
+                    b.ToTable("shop_list", null, t =>
+                        {
+                            t.HasCheckConstraint("chk_shop_list_quantity_positive", "quantity > 0");
+                        });
                 });
 
             modelBuilder.Entity("HmmApp.Domain.Entities.User", b =>
                 {
                     b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("avatar_url");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -316,8 +404,19 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying")
                         .HasColumnName("last_name");
 
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasDefaultValue("")
+                        .HasColumnName("password_hash");
+
                     b.HasKey("Id")
                         .HasName("users_pkey");
+
+                    b.HasIndex(new[] { "Email" }, "uq_users_email")
+                        .IsUnique();
 
                     b.ToTable("users", (string)null);
                 });
@@ -360,6 +459,12 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("HmmApp.Domain.Entities.HomeTask", b =>
                 {
+                    b.HasOne("HmmApp.Domain.Entities.User", "CreatedByUser")
+                        .WithMany("CreatedTasks")
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("home_tasks_created_by_user_id_fkey");
+
                     b.HasOne("HmmApp.Domain.Entities.Home", "Home")
                         .WithMany("HomeTasks")
                         .HasForeignKey("HomeId")
@@ -377,6 +482,8 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
                         .HasForeignKey("HomeId", "UserId")
                         .IsRequired()
                         .HasConstraintName("tasks_home_id_user_id_fkey");
+
+                    b.Navigation("CreatedByUser");
 
                     b.Navigation("Home");
 
@@ -482,6 +589,8 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("HmmApp.Domain.Entities.User", b =>
                 {
+                    b.Navigation("CreatedTasks");
+
                     b.Navigation("Economy");
 
                     b.Navigation("HomeTasks");

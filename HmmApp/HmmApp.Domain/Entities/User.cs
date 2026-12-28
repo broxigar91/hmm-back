@@ -13,9 +13,15 @@ public partial class User
 
     public string Email { get; set; } = null!;
 
+    public string PasswordHash { get; set; } = string.Empty;
+
+    public string? AvatarUrl { get; set; }
+
     public virtual Economy? Economy { get; set; }
 
     public virtual ICollection<HomeTask> HomeTasks { get; set; } = new List<HomeTask>();
+
+    public virtual ICollection<HomeTask> CreatedTasks { get; set; } = new List<HomeTask>();
 
     public virtual ICollection<HomeUser> HomeUsers { get; set; } = new List<HomeUser>();
 }

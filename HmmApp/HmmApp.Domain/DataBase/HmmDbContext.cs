@@ -71,15 +71,19 @@ public partial class HmmDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("economic_entries_pkey");
 
-            entity.ToTable("economic_entries");
+            entity.ToTable("economic_entries", table =>
+                table.HasCheckConstraint("chk_economic_entries_value_positive", "value > 0"));
 
             entity.HasIndex(e => new { e.EconomyId, e.Date }, "idx_economic_entries_economy_date");
             entity.HasIndex(e => e.EEType).HasDatabaseName("ix_economic_entries_type");
 
             entity.Property(e => e.Id)
-                .ValueGeneratedNever()
+                .UseIdentityByDefaultColumn()
                 .HasColumnName("id");
             entity.Property(e => e.Date).HasColumnName("date");
+            entity.Property(e => e.Description)
+                .HasMaxLength(300)
+                .HasColumnName("description");
             entity.Property(e => e.EconomyId).HasColumnName("economy_id");
             entity.Property(e => e.Value)
                 .HasPrecision(12, 2)
@@ -120,7 +124,7 @@ public partial class HmmDbContext : DbContext
             entity.HasIndex(e => e.UserId, "uq_economy_user").IsUnique();
 
             entity.Property(e => e.Id)
-                .ValueGeneratedNever()
+                .UseIdentityByDefaultColumn()
                 .HasColumnName("id");
             entity.Property(e => e.HomeId).HasColumnName("home_id");
             entity.Property(e => e.UserId).HasColumnName("user_id");
@@ -156,8 +160,12 @@ public partial class HmmDbContext : DbContext
             entity.ToTable("homes");
 
             entity.Property(e => e.Id)
-                .ValueGeneratedNever()
+                .UseIdentityByDefaultColumn()
                 .HasColumnName("id");
+            entity.Property(e => e.Name)
+                .HasMaxLength(100)
+                .HasDefaultValue("Mi hogar")
+                .HasColumnName("name");
         });
 
         modelBuilder.Entity<HomeTask>(entity =>
@@ -171,9 +179,17 @@ public partial class HmmDbContext : DbContext
             entity.HasIndex(e => e.UserId)
                 .HasDatabaseName("ix_home_tasks_user_id");
 
+            entity.HasIndex(e => new { e.UserId, e.IsCompleted })
+                .HasDatabaseName("ix_home_tasks_user_completed");
+
             entity.Property(e => e.Id)
-                .ValueGeneratedNever()
+                .UseIdentityByDefaultColumn()
                 .HasColumnName("id");
+            entity.Property(e => e.CompletedAt)
+                .HasColumnType("timestamp with time zone")
+                .HasColumnName("completed_at");
+            entity.Property(e => e.CreatedByUserId)
+                .HasColumnName("created_by_user_id");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("timestamp without time zone")
@@ -181,6 +197,9 @@ public partial class HmmDbContext : DbContext
             entity.Property(e => e.Description)
                 .HasColumnType("character varying")
                 .HasColumnName("description");
+            entity.Property(e => e.IsCompleted)
+                .HasDefaultValue(false)
+                .HasColumnName("is_completed");
             entity.Property(e => e.Type)
                 .HasColumnName("type")
                 .HasColumnType("public.task_type");
@@ -189,6 +208,11 @@ public partial class HmmDbContext : DbContext
                 .HasColumnType("public.priority_level");
             entity.Property(e => e.HomeId).HasColumnName("home_id");
             entity.Property(e => e.UserId).HasColumnName("user_id");
+
+            entity.HasOne(d => d.CreatedByUser).WithMany(p => p.CreatedTasks)
+                .HasForeignKey(d => d.CreatedByUserId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("home_tasks_created_by_user_id_fkey");
 
             entity.HasOne(d => d.Home).WithMany(p => p.HomeTasks)
                 .HasForeignKey(d => d.HomeId)
@@ -235,7 +259,7 @@ public partial class HmmDbContext : DbContext
             entity.ToTable("products");
 
             entity.Property(e => e.Id)
-                .ValueGeneratedNever()
+                .UseIdentityByDefaultColumn()
                 .HasColumnName("id");
             entity.Property(e => e.Description)
                 .HasColumnType("character varying")
@@ -255,7 +279,7 @@ public partial class HmmDbContext : DbContext
             entity.ToTable("recipes");
 
             entity.Property(e => e.Id)
-                .ValueGeneratedNever()
+                .UseIdentityByDefaultColumn()
                 .HasColumnName("id");
             entity.Property(e => e.Elaoration)
                 .HasColumnType("character varying")
@@ -293,18 +317,32 @@ public partial class HmmDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("shop_list_pkey");
 
-            entity.ToTable("shop_list");
+            entity.ToTable("shop_list", table =>
+                table.HasCheckConstraint("chk_shop_list_quantity_positive", "quantity > 0"));
             entity.HasIndex(e => e.HomeId)
                 .HasDatabaseName("ix_shop_list_home_id");
+
+            entity.HasIndex(e => new { e.HomeId, e.IsPurchased })
+                .HasDatabaseName("ix_shop_list_home_purchased");
 
             entity.HasIndex(e => e.ProductId)
                 .HasDatabaseName("ix_shop_list_product_id");
 
             entity.Property(e => e.Id)
-                .ValueGeneratedNever()
+                .UseIdentityByDefaultColumn()
                 .HasColumnName("id");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                .HasColumnType("timestamp with time zone")
+                .HasColumnName("created_at");
             entity.Property(e => e.HomeId).HasColumnName("home_id");
+            entity.Property(e => e.IsPurchased)
+                .HasDefaultValue(false)
+                .HasColumnName("is_purchased");
             entity.Property(e => e.ProductId).HasColumnName("product_id");
+            entity.Property(e => e.Quantity)
+                .HasDefaultValue(1)
+                .HasColumnName("quantity");
 
             entity.HasOne(d => d.Home).WithMany(p => p.ShopLists)
                 .HasForeignKey(d => d.HomeId)
@@ -323,9 +361,14 @@ public partial class HmmDbContext : DbContext
 
             entity.ToTable("users");
 
+            entity.HasIndex(e => e.Email, "uq_users_email").IsUnique();
+
             entity.Property(e => e.Id)
-                .ValueGeneratedNever()
+                .UseIdentityByDefaultColumn()
                 .HasColumnName("id");
+            entity.Property(e => e.AvatarUrl)
+                .HasMaxLength(500)
+                .HasColumnName("avatar_url");
             entity.Property(e => e.Email)
                 .HasColumnType("character varying")
                 .HasColumnName("email");
@@ -335,6 +378,10 @@ public partial class HmmDbContext : DbContext
             entity.Property(e => e.LastName)
                 .HasColumnType("character varying")
                 .HasColumnName("last_name");
+            entity.Property(e => e.PasswordHash)
+                .HasMaxLength(512)
+                .HasDefaultValue("")
+                .HasColumnName("password_hash");
         });
 
         OnModelCreatingPartial(modelBuilder);
