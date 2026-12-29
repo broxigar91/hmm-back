@@ -7,6 +7,8 @@ public partial class Home
 {
     public long Id { get; set; }
 
+    public string Name { get; set; } = "Mi hogar";
+
     public virtual Economy? Economy { get; set; }
 
     public virtual ICollection<HomeTask> HomeTasks { get; set; } = new List<HomeTask>();
