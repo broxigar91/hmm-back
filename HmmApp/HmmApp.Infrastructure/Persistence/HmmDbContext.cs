@@ -152,6 +152,21 @@ public partial class HmmDbContext : DbContext, IHmmDbContext
             entity.Property(e => e.IsEssential)
                 .HasDefaultValue(true)
                 .HasColumnName("is_essential");
+
+            entity.HasData(
+                new EconomyEntryNature { EEType = EconomicEntryType.Income, IsEssential = true },
+                new EconomyEntryNature { EEType = EconomicEntryType.Food, IsEssential = true },
+                new EconomyEntryNature { EEType = EconomicEntryType.Technology, IsEssential = false },
+                new EconomyEntryNature { EEType = EconomicEntryType.Medical, IsEssential = true },
+                new EconomyEntryNature { EEType = EconomicEntryType.Tax, IsEssential = true },
+                new EconomyEntryNature { EEType = EconomicEntryType.Subscription, IsEssential = false },
+                new EconomyEntryNature { EEType = EconomicEntryType.GoingOut, IsEssential = false },
+                new EconomyEntryNature { EEType = EconomicEntryType.Fuel, IsEssential = true },
+                new EconomyEntryNature { EEType = EconomicEntryType.Mortage, IsEssential = true },
+                new EconomyEntryNature { EEType = EconomicEntryType.Insurance, IsEssential = true },
+                new EconomyEntryNature { EEType = EconomicEntryType.LightBill, IsEssential = true },
+                new EconomyEntryNature { EEType = EconomicEntryType.WaterBill, IsEssential = true },
+                new EconomyEntryNature { EEType = EconomicEntryType.InternetBill, IsEssential = true });
         });
 
         modelBuilder.Entity<Home>(entity =>

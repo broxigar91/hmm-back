@@ -135,6 +135,73 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
                     b.HasKey("EEType");
 
                     b.ToTable("economy_entry_natures", "public");
+
+                    b.HasData(
+                        new
+                        {
+                            EEType = EconomicEntryType.Income,
+                            IsEssential = true
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.Food,
+                            IsEssential = true
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.Technology,
+                            IsEssential = false
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.Medical,
+                            IsEssential = true
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.Tax,
+                            IsEssential = true
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.Subscription,
+                            IsEssential = false
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.GoingOut,
+                            IsEssential = false
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.Fuel,
+                            IsEssential = true
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.Mortage,
+                            IsEssential = true
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.Insurance,
+                            IsEssential = true
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.LightBill,
+                            IsEssential = true
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.WaterBill,
+                            IsEssential = true
+                        },
+                        new
+                        {
+                            EEType = EconomicEntryType.InternetBill,
+                            IsEssential = true
+                        });
                 });
 
             modelBuilder.Entity("HmmApp.Domain.Entities.Home", b =>
