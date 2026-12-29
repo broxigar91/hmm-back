@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="HmmApp.Api/HmmApp.Api.csproj" />
+  <Project Path="HmmApp.Application/HmmApp.Application.csproj" />
+  <Project Path="HmmApp.Domain/HmmApp.Domain.csproj" />
+  <Project Path="HmmApp.Infrastructure/HmmApp.Infrastructure.csproj" />
 </Solution>
