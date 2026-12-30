@@ -339,6 +339,61 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
                     b.ToTable("products", (string)null);
                 });
 
+            modelBuilder.Entity("HmmApp.Domain.Entities.PushSubscription", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Auth")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("auth");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("DeviceLabel")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("device_label");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("endpoint");
+
+                    b.Property<DateTimeOffset?>("LastUsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_used_at");
+
+                    b.Property<string>("P256dh")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("p256dh");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("push_subscriptions_pkey");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_push_subscriptions_user_id");
+
+                    b.HasIndex(new[] { "Endpoint" }, "uq_push_subscriptions_endpoint")
+                        .IsUnique();
+
+                    b.ToTable("push_subscriptions", (string)null);
+                });
+
             modelBuilder.Entity("HmmApp.Domain.Entities.Recipe", b =>
                 {
                     b.Property<long>("Id")
@@ -578,6 +633,18 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("HmmApp.Domain.Entities.PushSubscription", b =>
+                {
+                    b.HasOne("HmmApp.Domain.Entities.User", "User")
+                        .WithMany("PushSubscriptions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("push_subscriptions_user_id_fkey");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("HmmApp.Domain.Entities.RecipeIngredient", b =>
                 {
                     b.HasOne("HmmApp.Domain.Entities.Product", "Ingredient")
@@ -663,6 +730,8 @@ namespace HmmApp.Infrastructure.Persistence.Migrations
                     b.Navigation("HomeTasks");
 
                     b.Navigation("HomeUsers");
+
+                    b.Navigation("PushSubscriptions");
                 });
 #pragma warning restore 612, 618
         }

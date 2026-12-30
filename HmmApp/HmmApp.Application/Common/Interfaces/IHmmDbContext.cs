@@ -13,6 +13,7 @@ public interface IHmmDbContext
     DbSet<HomeTask> HomeTasks { get; }
     DbSet<HomeUser> HomeUsers { get; }
     DbSet<Product> Products { get; }
+    DbSet<PushSubscription> PushSubscriptions { get; }
     DbSet<Recipe> Recipes { get; }
     DbSet<RecipeIngredient> RecipeIngredients { get; }
     DbSet<ShopList> ShopLists { get; }

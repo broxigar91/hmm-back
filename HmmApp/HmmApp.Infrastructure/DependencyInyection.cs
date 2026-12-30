@@ -1,6 +1,7 @@
 ﻿using HmmApp.Application.Common.Interfaces;
 using HmmApp.Domain.Data;
 using HmmApp.Domain.Enums;
+using HmmApp.Infrastructure.Notifications;
 using HmmApp.Infrastructure.Options;
 using HmmApp.Infrastructure.Services;
 using HmmApp.Infrastructure.Services.Interfaces;
@@ -52,6 +53,16 @@ public static class DependencyInjection
                 options.ExpirationMinutes = expirationMinutes;
             }
         });
+        services.Configure<WebPushOptions>(options =>
+        {
+            var section = configuration.GetSection(WebPushOptions.SectionName);
+            options.PublicKey = section[nameof(WebPushOptions.PublicKey)] ?? options.PublicKey;
+            options.PrivateKey = section[nameof(WebPushOptions.PrivateKey)] ?? options.PrivateKey;
+            options.Subject = section[nameof(WebPushOptions.Subject)] ?? options.Subject;
+        });
+        services.AddSingleton<IPushNotificationQueue, PushNotificationQueue>();
+        services.AddHostedService<PushNotificationWorker>();
+
         services.AddSingleton<Services.Interfaces.IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddSingleton<Services.Interfaces.IJwtTokenService, JwtTokenService>();
         services.AddSingleton<Services.Interfaces.IAvatarStorageService>(_ => new LocalAvatarStorageService(webRootPath));

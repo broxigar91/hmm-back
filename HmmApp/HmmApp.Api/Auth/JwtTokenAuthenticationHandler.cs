@@ -25,21 +25,34 @@ public sealed class JwtTokenAuthenticationHandler : AuthenticationHandler<Authen
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (!Request.Headers.TryGetValue("Authorization", out var authorizationHeader))
+        string? token = null;
+
+        if (Request.Headers.TryGetValue("Authorization", out var authorizationHeader))
+        {
+            var headerValue = authorizationHeader.ToString();
+            if (!headerValue.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            {
+                return Task.FromResult(AuthenticateResult.Fail("Esquema de autorización inválido."));
+            }
+
+            token = headerValue["Bearer ".Length..].Trim();
+            if (string.IsNullOrEmpty(token))
+            {
+                return Task.FromResult(AuthenticateResult.Fail("Token vacío."));
+            }
+        }
+        else if (Request.Path.StartsWithSegments("/hubs/notifications") &&
+                 Request.Query.TryGetValue("access_token", out var accessTokenQuery))
+        {
+            token = accessTokenQuery.ToString().Trim();
+            if (string.IsNullOrEmpty(token))
+            {
+                return Task.FromResult(AuthenticateResult.NoResult());
+            }
+        }
+        else
         {
             return Task.FromResult(AuthenticateResult.NoResult());
-        }
-
-        var headerValue = authorizationHeader.ToString();
-        if (!headerValue.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-        {
-            return Task.FromResult(AuthenticateResult.Fail("Esquema de autorización inválido."));
-        }
-
-        var token = headerValue["Bearer ".Length..].Trim();
-        if (string.IsNullOrEmpty(token))
-        {
-            return Task.FromResult(AuthenticateResult.Fail("Token vacío."));
         }
 
         var principal = _jwtTokenService.ValidateToken(token);

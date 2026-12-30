@@ -28,6 +28,8 @@ public partial class HmmDbContext : DbContext, IHmmDbContext
 
     public virtual DbSet<Product> Products { get; set; }
 
+    public virtual DbSet<PushSubscription> PushSubscriptions { get; set; }
+
     public virtual DbSet<Recipe> Recipes { get; set; }
 
     public virtual DbSet<RecipeIngredient> RecipeIngredients { get; set; }
@@ -286,6 +288,51 @@ public partial class HmmDbContext : DbContext, IHmmDbContext
             entity.Property(e => e.Type)
                 .HasColumnName("type")
                 .HasColumnType("public.product_type");
+        });
+
+        modelBuilder.Entity<PushSubscription>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("push_subscriptions_pkey");
+
+            entity.ToTable("push_subscriptions");
+
+            entity.HasIndex(e => e.Endpoint, "uq_push_subscriptions_endpoint").IsUnique();
+
+            entity.HasIndex(e => e.UserId)
+                .HasDatabaseName("ix_push_subscriptions_user_id");
+
+            entity.Property(e => e.Id)
+                .UseIdentityByDefaultColumn()
+                .HasColumnName("id");
+            entity.Property(e => e.UserId)
+                .HasColumnName("user_id");
+            entity.Property(e => e.Endpoint)
+                .IsRequired()
+                .HasColumnType("text")
+                .HasColumnName("endpoint");
+            entity.Property(e => e.P256dh)
+                .IsRequired()
+                .HasColumnType("text")
+                .HasColumnName("p256dh");
+            entity.Property(e => e.Auth)
+                .IsRequired()
+                .HasColumnType("text")
+                .HasColumnName("auth");
+            entity.Property(e => e.DeviceLabel)
+                .HasMaxLength(120)
+                .HasColumnName("device_label");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("now()")
+                .HasColumnType("timestamp with time zone")
+                .HasColumnName("created_at");
+            entity.Property(e => e.LastUsedAt)
+                .HasColumnType("timestamp with time zone")
+                .HasColumnName("last_used_at");
+
+            entity.HasOne(d => d.User).WithMany(p => p.PushSubscriptions)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("push_subscriptions_user_id_fkey");
         });
 
         modelBuilder.Entity<Recipe>(entity =>

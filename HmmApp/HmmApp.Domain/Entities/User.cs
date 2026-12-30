@@ -24,4 +24,6 @@ public partial class User
     public virtual ICollection<HomeTask> CreatedTasks { get; set; } = new List<HomeTask>();
 
     public virtual ICollection<HomeUser> HomeUsers { get; set; } = new List<HomeUser>();
+
+    public virtual ICollection<PushSubscription> PushSubscriptions { get; set; } = new List<PushSubscription>();
 }
