@@ -1,7 +1,8 @@
 using HmmApp.Application.Common;
+using HmmApp.Application.Common.Interfaces;
+using HmmApp.Application.Common.Models;
 using HmmApp.Application.DTOs.Homes;
 using HmmApp.Application.Services.Interfaces;
-using HmmApp.Application.Common.Interfaces;
 using HmmApp.Domain.Entities;
 using HmmApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -10,11 +11,17 @@ namespace HmmApp.Application.Services;
 
 public sealed class HomeService : IHomeService
 {
-    private readonly IHmmDbContext _dbContext;
+    private const int MaxNotificationBodyLength = 120;
 
-    public HomeService(IHmmDbContext dbContext)
+    private readonly IHmmDbContext _dbContext;
+    private readonly IRealtimeNotificationService _notificationService;
+
+    public HomeService(
+        IHmmDbContext dbContext,
+        IRealtimeNotificationService notificationService)
     {
         _dbContext = dbContext;
+        _notificationService = notificationService;
     }
 
     public async Task<IReadOnlyList<HomeDto>> GetHomesAsync(long userId, CancellationToken cancellationToken)
@@ -307,6 +314,22 @@ public sealed class HomeService : IHomeService
         _dbContext.HomeTasks.Add(task);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
+        if (request.AssignedUserId != userId)
+        {
+            await _notificationService.NotifyUserAsync(
+                request.AssignedUserId,
+                new NotificationPayload(
+                    Title: "Nueva tarea asignada",
+                    Body: TruncateNotificationBody(description),
+                    Route: "/home",
+                    Type: "task_assigned",
+                    CreatedAt: DateTimeOffset.UtcNow),
+                forcePush: false,
+                ct: cancellationToken);
+        }
+
+        await _notificationService.NotifyHomeChangedAsync(homeId, "tasks", excludeUserId: userId, ct: cancellationToken);
+
         return await LoadTaskDtoAsync(task.Id, cancellationToken);
     }
 
@@ -349,17 +372,42 @@ public sealed class HomeService : IHomeService
             .FirstOrDefaultAsync(t => t.Id == taskId && t.HomeId == homeId, cancellationToken)
             ?? throw AppException.NotFound(ErrorCodes.NotFound, "Tarea no encontrada.");
 
+        var becameCompleted = false;
+        var changed = false;
+
         if (request.IsCompleted && !task.IsCompleted)
         {
             task.IsCompleted = true;
             task.CompletedAt = DateTimeOffset.UtcNow;
             await _dbContext.SaveChangesAsync(cancellationToken);
+            becameCompleted = true;
+            changed = true;
         }
         else if (!request.IsCompleted && task.IsCompleted)
         {
             task.IsCompleted = false;
             task.CompletedAt = null;
             await _dbContext.SaveChangesAsync(cancellationToken);
+            changed = true;
+        }
+
+        if (becameCompleted && task.CreatedByUserId.HasValue && task.CreatedByUserId.Value != userId)
+        {
+            await _notificationService.NotifyUserAsync(
+                task.CreatedByUserId.Value,
+                new NotificationPayload(
+                    Title: "Tarea completada",
+                    Body: TruncateNotificationBody(task.Description),
+                    Route: "/home",
+                    Type: "task_completed",
+                    CreatedAt: DateTimeOffset.UtcNow),
+                forcePush: false,
+                ct: cancellationToken);
+        }
+
+        if (changed)
+        {
+            await _notificationService.NotifyHomeChangedAsync(homeId, "tasks", excludeUserId: userId, ct: cancellationToken);
         }
 
         return await LoadTaskDtoAsync(task.Id, cancellationToken);
@@ -446,6 +494,8 @@ public sealed class HomeService : IHomeService
 
         _dbContext.ShopLists.Add(item);
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        await _notificationService.NotifyHomeChangedAsync(homeId, "shop-list", excludeUserId: userId, ct: cancellationToken);
 
         return await LoadShopListItemDtoAsync(item.Id, cancellationToken);
     }
@@ -623,6 +673,17 @@ public sealed class HomeService : IHomeService
             t.IsCompleted,
             new DateTimeOffset(DateTime.SpecifyKind(t.CreatedAt, DateTimeKind.Utc)),
             t.CompletedAt);
+
+    private static string TruncateNotificationBody(string? rawText)
+    {
+        var text = (rawText ?? string.Empty).Trim();
+        if (text.Length <= MaxNotificationBodyLength)
+        {
+            return text;
+        }
+
+        return string.Concat(text.AsSpan(0, MaxNotificationBodyLength - 3), "...");
+    }
 
     private static int GetPriorityRank(PriorityLevel? priorityLevel) => priorityLevel switch
     {

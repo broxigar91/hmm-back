@@ -4,6 +4,8 @@ using HmmApp.Api.Adapters;
 using HmmApp.Api.Auth;
 using HmmApp.Api.Endpoints;
 using HmmApp.Api.Errors;
+using HmmApp.Api.Hubs;
+using HmmApp.Api.Services;
 using HmmApp.Application;
 using HmmApp.Application.Common.Interfaces;
 using HmmApp.Infrastructure;
@@ -30,6 +32,10 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration, webRootPath);
+
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<INotificationPresenceTracker, NotificationPresenceTracker>();
+builder.Services.AddScoped<IRealtimeNotificationService, RealtimeNotificationService>();
 
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasherAdapter>();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenServiceAdapter>();
@@ -87,5 +93,8 @@ api.MapDashboardEndpoints();
 api.MapHomeEndpoints();
 api.MapEconomyEndpoints();
 api.MapKitchenEndpoints();
+api.MapPushEndpoints();
+
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();
